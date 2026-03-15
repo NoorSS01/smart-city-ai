@@ -1,0 +1,304 @@
+﻿{
+    "StackResources": [
+        {
+            "StackName": "smart-city-ai-issue-reporter",
+            "StackId": "arn:aws:cloudformation:us-east-1:312224902193:stack/smart-city-ai-issue-reporter/0c321c60-1f88-11f1-bd7e-0e42c209d25b",
+            "LogicalResourceId": "DepartmentsTable",
+            "PhysicalResourceId": "smart-city-ai-issue-reporter-DepartmentsTable-1QNQXDH5DMYSH",
+            "ResourceType": "AWS::DynamoDB::Table",
+            "Timestamp": "2026-03-14T09:28:16.179000+00:00",
+            "ResourceStatus": "CREATE_COMPLETE",
+            "DriftInformation": {
+                "StackResourceDriftStatus": "NOT_CHECKED"
+            }
+        },
+        {
+            "StackName": "smart-city-ai-issue-reporter",
+            "StackId": "arn:aws:cloudformation:us-east-1:312224902193:stack/smart-city-ai-issue-reporter/0c321c60-1f88-11f1-bd7e-0e42c209d25b",
+            "LogicalResourceId": "GenerateUploadUrlFunction",
+            "PhysicalResourceId": "smart-city-ai-issue-repor-GenerateUploadUrlFunctio-rMJLJYqNH34E",
+            "ResourceType": "AWS::Lambda::Function",
+            "Timestamp": "2026-03-14T09:28:44.206000+00:00",
+            "ResourceStatus": "CREATE_COMPLETE",
+            "DriftInformation": {
+                "StackResourceDriftStatus": "NOT_CHECKED"
+            }
+        },
+        {
+            "StackName": "smart-city-ai-issue-reporter",
+            "StackId": "arn:aws:cloudformation:us-east-1:312224902193:stack/smart-city-ai-issue-reporter/0c321c60-1f88-11f1-bd7e-0e42c209d25b",
+            "LogicalResourceId": "GenerateUploadUrlFunctionApiEventPermissionProd",
+            "PhysicalResourceId": "smart-city-ai-issue-reporter-GenerateUploadUrlFunctionApiEventPermissionProd-KZrTfj53pYSQ",
+            "ResourceType": "AWS::Lambda::Permission",
+            "Timestamp": "2026-03-14T09:28:54.410000+00:00",
+            "ResourceStatus": "CREATE_COMPLETE",
+            "DriftInformation": {
+                "StackResourceDriftStatus": "NOT_CHECKED"
+            }
+        },
+        {
+            "StackName": "smart-city-ai-issue-reporter",
+            "StackId": "arn:aws:cloudformation:us-east-1:312224902193:stack/smart-city-ai-issue-reporter/0c321c60-1f88-11f1-bd7e-0e42c209d25b",
+            "LogicalResourceId": "GenerateUploadUrlFunctionRole",
+            "PhysicalResourceId": "smart-city-ai-issue-repor-GenerateUploadUrlFunction-EhUZGNTu2BQY",
+            "ResourceType": "AWS::IAM::Role",
+            "Timestamp": "2026-03-14T09:28:35.328000+00:00",
+            "ResourceStatus": "CREATE_COMPLETE",
+            "DriftInformation": {
+                "StackResourceDriftStatus": "NOT_CHECKED"
+            }
+        },
+        {
+            "StackName": "smart-city-ai-issue-reporter",
+            "StackId": "arn:aws:cloudformation:us-east-1:312224902193:stack/smart-city-ai-issue-reporter/0c321c60-1f88-11f1-bd7e-0e42c209d25b",
+            "LogicalResourceId": "GetIssueFunction",
+            "PhysicalResourceId": "smart-city-ai-issue-reporter-GetIssueFunction-SQtkWZticPka",
+            "ResourceType": "AWS::Lambda::Function",
+            "Timestamp": "2026-03-14T09:28:53.267000+00:00",
+            "ResourceStatus": "CREATE_COMPLETE",
+            "DriftInformation": {
+                "StackResourceDriftStatus": "NOT_CHECKED"
+            }
+        },
+        {
+            "StackName": "smart-city-ai-issue-reporter",
+            "StackId": "arn:aws:cloudformation:us-east-1:312224902193:stack/smart-city-ai-issue-reporter/0c321c60-1f88-11f1-bd7e-0e42c209d25b",
+            "LogicalResourceId": "GetIssueFunctionApiEventPermissionProd",
+            "PhysicalResourceId": "smart-city-ai-issue-reporter-GetIssueFunctionApiEventPermissionProd-W2QCmCHVbVDq",
+            "ResourceType": "AWS::Lambda::Permission",
+            "Timestamp": "2026-03-14T09:28:54.186000+00:00",
+            "ResourceStatus": "CREATE_COMPLETE",
+            "DriftInformation": {
+                "StackResourceDriftStatus": "NOT_CHECKED"
+            }
+        },
+        {
+            "StackName": "smart-city-ai-issue-reporter",
+            "StackId": "arn:aws:cloudformation:us-east-1:312224902193:stack/smart-city-ai-issue-reporter/0c321c60-1f88-11f1-bd7e-0e42c209d25b",
+            "LogicalResourceId": "GetIssueFunctionRole",
+            "PhysicalResourceId": "smart-city-ai-issue-reporter-GetIssueFunctionRole-6VcGj5Br2GfK",
+            "ResourceType": "AWS::IAM::Role",
+            "Timestamp": "2026-03-14T09:28:44.542000+00:00",
+            "ResourceStatus": "CREATE_COMPLETE",
+            "DriftInformation": {
+                "StackResourceDriftStatus": "NOT_CHECKED"
+            }
+        },
+        {
+            "StackName": "smart-city-ai-issue-reporter",
+            "StackId": "arn:aws:cloudformation:us-east-1:312224902193:stack/smart-city-ai-issue-reporter/0c321c60-1f88-11f1-bd7e-0e42c209d25b",
+            "LogicalResourceId": "GetIssuesFunction",
+            "PhysicalResourceId": "smart-city-ai-issue-reporter-GetIssuesFunction-hxBUcxik97qZ",
+            "ResourceType": "AWS::Lambda::Function",
+            "Timestamp": "2026-03-14T09:28:53.579000+00:00",
+            "ResourceStatus": "CREATE_COMPLETE",
+            "DriftInformation": {
+                "StackResourceDriftStatus": "NOT_CHECKED"
+            }
+        },
+        {
+            "StackName": "smart-city-ai-issue-reporter",
+            "StackId": "arn:aws:cloudformation:us-east-1:312224902193:stack/smart-city-ai-issue-reporter/0c321c60-1f88-11f1-bd7e-0e42c209d25b",
+            "LogicalResourceId": "GetIssuesFunctionApiEventPermissionProd",
+            "PhysicalResourceId": "smart-city-ai-issue-reporter-GetIssuesFunctionApiEventPermissionProd-RikT0s4XCqWF",
+            "ResourceType": "AWS::Lambda::Permission",
+            "Timestamp": "2026-03-14T09:28:54.420000+00:00",
+            "ResourceStatus": "CREATE_COMPLETE",
+            "DriftInformation": {
+                "StackResourceDriftStatus": "NOT_CHECKED"
+            }
+        },
+        {
+            "StackName": "smart-city-ai-issue-reporter",
+            "StackId": "arn:aws:cloudformation:us-east-1:312224902193:stack/smart-city-ai-issue-reporter/0c321c60-1f88-11f1-bd7e-0e42c209d25b",
+            "LogicalResourceId": "GetIssuesFunctionRole",
+            "PhysicalResourceId": "smart-city-ai-issue-reporter-GetIssuesFunctionRole-QXjtpOG4KTDc",
+            "ResourceType": "AWS::IAM::Role",
+            "Timestamp": "2026-03-14T09:28:44.932000+00:00",
+            "ResourceStatus": "CREATE_COMPLETE",
+            "DriftInformation": {
+                "StackResourceDriftStatus": "NOT_CHECKED"
+            }
+        },
+        {
+            "StackName": "smart-city-ai-issue-reporter",
+            "StackId": "arn:aws:cloudformation:us-east-1:312224902193:stack/smart-city-ai-issue-reporter/0c321c60-1f88-11f1-bd7e-0e42c209d25b",
+            "LogicalResourceId": "ManageDepartmentsFunction",
+            "PhysicalResourceId": "smart-city-ai-issue-repor-ManageDepartmentsFunctio-h6rmVQvg7iUk",
+            "ResourceType": "AWS::Lambda::Function",
+            "Timestamp": "2026-03-14T09:28:43.684000+00:00",
+            "ResourceStatus": "CREATE_COMPLETE",
+            "DriftInformation": {
+                "StackResourceDriftStatus": "NOT_CHECKED"
+            }
+        },
+        {
+            "StackName": "smart-city-ai-issue-reporter",
+            "StackId": "arn:aws:cloudformation:us-east-1:312224902193:stack/smart-city-ai-issue-reporter/0c321c60-1f88-11f1-bd7e-0e42c209d25b",
+            "LogicalResourceId": "ManageDepartmentsFunctionGetApiEventPermissionProd",
+            "PhysicalResourceId": "smart-city-ai-issue-reporter-ManageDepartmentsFunctionGetApiEventPermissionProd-iSIzDvW3A0gg",
+            "ResourceType": "AWS::Lambda::Permission",
+            "Timestamp": "2026-03-14T09:28:54.220000+00:00",
+            "ResourceStatus": "CREATE_COMPLETE",
+            "DriftInformation": {
+                "StackResourceDriftStatus": "NOT_CHECKED"
+            }
+        },
+        {
+            "StackName": "smart-city-ai-issue-reporter",
+            "StackId": "arn:aws:cloudformation:us-east-1:312224902193:stack/smart-city-ai-issue-reporter/0c321c60-1f88-11f1-bd7e-0e42c209d25b",
+            "LogicalResourceId": "ManageDepartmentsFunctionPostApiEventPermissionProd",
+            "PhysicalResourceId": "smart-city-ai-issue-reporter-ManageDepartmentsFunctionPostApiEventPermissionProd-uG0OMSWcm2yh",
+            "ResourceType": "AWS::Lambda::Permission",
+            "Timestamp": "2026-03-14T09:28:54.281000+00:00",
+            "ResourceStatus": "CREATE_COMPLETE",
+            "DriftInformation": {
+                "StackResourceDriftStatus": "NOT_CHECKED"
+            }
+        },
+        {
+            "StackName": "smart-city-ai-issue-reporter",
+            "StackId": "arn:aws:cloudformation:us-east-1:312224902193:stack/smart-city-ai-issue-reporter/0c321c60-1f88-11f1-bd7e-0e42c209d25b",
+            "LogicalResourceId": "ManageDepartmentsFunctionRole",
+            "PhysicalResourceId": "smart-city-ai-issue-repor-ManageDepartmentsFunction-xlTwDJ2QI2LX",
+            "ResourceType": "AWS::IAM::Role",
+            "Timestamp": "2026-03-14T09:28:34.163000+00:00",
+            "ResourceStatus": "CREATE_COMPLETE",
+            "DriftInformation": {
+                "StackResourceDriftStatus": "NOT_CHECKED"
+            }
+        },
+        {
+            "StackName": "smart-city-ai-issue-reporter",
+            "StackId": "arn:aws:cloudformation:us-east-1:312224902193:stack/smart-city-ai-issue-reporter/0c321c60-1f88-11f1-bd7e-0e42c209d25b",
+            "LogicalResourceId": "ReportsTable",
+            "PhysicalResourceId": "smart-city-ai-issue-reporter-ReportsTable-EIKHT9WKRGEX",
+            "ResourceType": "AWS::DynamoDB::Table",
+            "Timestamp": "2026-03-14T09:28:26.579000+00:00",
+            "ResourceStatus": "CREATE_COMPLETE",
+            "DriftInformation": {
+                "StackResourceDriftStatus": "NOT_CHECKED"
+            }
+        },
+        {
+            "StackName": "smart-city-ai-issue-reporter",
+            "StackId": "arn:aws:cloudformation:us-east-1:312224902193:stack/smart-city-ai-issue-reporter/0c321c60-1f88-11f1-bd7e-0e42c209d25b",
+            "LogicalResourceId": "ServerlessRestApi",
+            "PhysicalResourceId": "xm4ged9kuk",
+            "ResourceType": "AWS::ApiGateway::RestApi",
+            "Timestamp": "2026-03-14T09:28:52.330000+00:00",
+            "ResourceStatus": "CREATE_COMPLETE",
+            "DriftInformation": {
+                "StackResourceDriftStatus": "NOT_CHECKED"
+            }
+        },
+        {
+            "StackName": "smart-city-ai-issue-reporter",
+            "StackId": "arn:aws:cloudformation:us-east-1:312224902193:stack/smart-city-ai-issue-reporter/0c321c60-1f88-11f1-bd7e-0e42c209d25b",
+            "LogicalResourceId": "ServerlessRestApiDeployment5d04cd3288",
+            "PhysicalResourceId": "q01zua",
+            "ResourceType": "AWS::ApiGateway::Deployment",
+            "Timestamp": "2026-03-14T09:28:54.630000+00:00",
+            "ResourceStatus": "CREATE_COMPLETE",
+            "DriftInformation": {
+                "StackResourceDriftStatus": "NOT_CHECKED"
+            }
+        },
+        {
+            "StackName": "smart-city-ai-issue-reporter",
+            "StackId": "arn:aws:cloudformation:us-east-1:312224902193:stack/smart-city-ai-issue-reporter/0c321c60-1f88-11f1-bd7e-0e42c209d25b",
+            "LogicalResourceId": "ServerlessRestApiProdStage",
+            "PhysicalResourceId": "Prod",
+            "ResourceType": "AWS::ApiGateway::Stage",
+            "Timestamp": "2026-03-14T09:28:58.267000+00:00",
+            "ResourceStatus": "CREATE_COMPLETE",
+            "DriftInformation": {
+                "StackResourceDriftStatus": "NOT_CHECKED"
+            }
+        },
+        {
+            "StackName": "smart-city-ai-issue-reporter",
+            "StackId": "arn:aws:cloudformation:us-east-1:312224902193:stack/smart-city-ai-issue-reporter/0c321c60-1f88-11f1-bd7e-0e42c209d25b",
+            "LogicalResourceId": "SubmitReportFunction",
+            "PhysicalResourceId": "smart-city-ai-issue-reporter-SubmitReportFunction-6IeDhRcDoKWG",
+            "ResourceType": "AWS::Lambda::Function",
+            "Timestamp": "2026-03-14T09:28:54.022000+00:00",
+            "ResourceStatus": "CREATE_COMPLETE",
+            "DriftInformation": {
+                "StackResourceDriftStatus": "NOT_CHECKED"
+            }
+        },
+        {
+            "StackName": "smart-city-ai-issue-reporter",
+            "StackId": "arn:aws:cloudformation:us-east-1:312224902193:stack/smart-city-ai-issue-reporter/0c321c60-1f88-11f1-bd7e-0e42c209d25b",
+            "LogicalResourceId": "SubmitReportFunctionApiEventPermissionProd",
+            "PhysicalResourceId": "smart-city-ai-issue-reporter-SubmitReportFunctionApiEventPermissionProd-YE99IFFD8CCG",
+            "ResourceType": "AWS::Lambda::Permission",
+            "Timestamp": "2026-03-14T09:28:54.326000+00:00",
+            "ResourceStatus": "CREATE_COMPLETE",
+            "DriftInformation": {
+                "StackResourceDriftStatus": "NOT_CHECKED"
+            }
+        },
+        {
+            "StackName": "smart-city-ai-issue-reporter",
+            "StackId": "arn:aws:cloudformation:us-east-1:312224902193:stack/smart-city-ai-issue-reporter/0c321c60-1f88-11f1-bd7e-0e42c209d25b",
+            "LogicalResourceId": "SubmitReportFunctionRole",
+            "PhysicalResourceId": "smart-city-ai-issue-report-SubmitReportFunctionRole-0X4K2Hm3fjFH",
+            "ResourceType": "AWS::IAM::Role",
+            "Timestamp": "2026-03-14T09:28:45.162000+00:00",
+            "ResourceStatus": "CREATE_COMPLETE",
+            "DriftInformation": {
+                "StackResourceDriftStatus": "NOT_CHECKED"
+            }
+        },
+        {
+            "StackName": "smart-city-ai-issue-reporter",
+            "StackId": "arn:aws:cloudformation:us-east-1:312224902193:stack/smart-city-ai-issue-reporter/0c321c60-1f88-11f1-bd7e-0e42c209d25b",
+            "LogicalResourceId": "UpdateIssueStatusFunction",
+            "PhysicalResourceId": "smart-city-ai-issue-repor-UpdateIssueStatusFunctio-bBsAHgBXM09Y",
+            "ResourceType": "AWS::Lambda::Function",
+            "Timestamp": "2026-03-14T09:28:53.134000+00:00",
+            "ResourceStatus": "CREATE_COMPLETE",
+            "DriftInformation": {
+                "StackResourceDriftStatus": "NOT_CHECKED"
+            }
+        },
+        {
+            "StackName": "smart-city-ai-issue-reporter",
+            "StackId": "arn:aws:cloudformation:us-east-1:312224902193:stack/smart-city-ai-issue-reporter/0c321c60-1f88-11f1-bd7e-0e42c209d25b",
+            "LogicalResourceId": "UpdateIssueStatusFunctionApiEventPermissionProd",
+            "PhysicalResourceId": "smart-city-ai-issue-reporter-UpdateIssueStatusFunctionApiEventPermissionProd-1nuWZxNF5FG3",
+            "ResourceType": "AWS::Lambda::Permission",
+            "Timestamp": "2026-03-14T09:28:54.342000+00:00",
+            "ResourceStatus": "CREATE_COMPLETE",
+            "DriftInformation": {
+                "StackResourceDriftStatus": "NOT_CHECKED"
+            }
+        },
+        {
+            "StackName": "smart-city-ai-issue-reporter",
+            "StackId": "arn:aws:cloudformation:us-east-1:312224902193:stack/smart-city-ai-issue-reporter/0c321c60-1f88-11f1-bd7e-0e42c209d25b",
+            "LogicalResourceId": "UpdateIssueStatusFunctionRole",
+            "PhysicalResourceId": "smart-city-ai-issue-repor-UpdateIssueStatusFunction-rPDQfsQ5IBvd",
+            "ResourceType": "AWS::IAM::Role",
+            "Timestamp": "2026-03-14T09:28:44.674000+00:00",
+            "ResourceStatus": "CREATE_COMPLETE",
+            "DriftInformation": {
+                "StackResourceDriftStatus": "NOT_CHECKED"
+            }
+        },
+        {
+            "StackName": "smart-city-ai-issue-reporter",
+            "StackId": "arn:aws:cloudformation:us-east-1:312224902193:stack/smart-city-ai-issue-reporter/0c321c60-1f88-11f1-bd7e-0e42c209d25b",
+            "LogicalResourceId": "UploadBucket",
+            "PhysicalResourceId": "smart-city-reports-312224902193-us-east-1",
+            "ResourceType": "AWS::S3::Bucket",
+            "Timestamp": "2026-03-14T09:28:17.264000+00:00",
+            "ResourceStatus": "CREATE_COMPLETE",
+            "DriftInformation": {
+                "StackResourceDriftStatus": "NOT_CHECKED"
+            }
+        }
+    ]
+}

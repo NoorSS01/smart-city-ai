@@ -1,0 +1,7 @@
+﻿[
+    {
+        "OutputKey": "ApiEndpoint",
+        "OutputValue": "https://xm4ged9kuk.execute-api.us-east-1.amazonaws.com/Prod/",
+        "Description": "API Gateway endpoint URL"
+    }
+]

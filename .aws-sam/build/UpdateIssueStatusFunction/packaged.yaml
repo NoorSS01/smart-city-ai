@@ -1,0 +1,321 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Smart City AI Issue Reporter Infrastructure
+Globals:
+  Function:
+    Timeout: 30
+    MemorySize: 256
+    Runtime: nodejs20.x
+    CodeUri: .
+    Architectures:
+    - x86_64
+    Environment:
+      Variables:
+        REPORTS_TABLE_NAME:
+          Ref: ReportsTable
+        DEPARTMENTS_TABLE_NAME:
+          Ref: DepartmentsTable
+        CONFIG_TABLE_NAME:
+          Ref: ConfigTable
+        UPLOAD_BUCKET_NAME:
+          Ref: UploadBucket
+        SES_SENDER_EMAIL: noreply@smartcity.gov
+        BEDROCK_MODEL_ID: anthropic.claude-3-haiku-20240307-v1:0
+        BATCH_EMAIL_SCHEDULE_NAME: smart-city-batch-email-schedule
+  Api:
+    BinaryMediaTypes:
+    - image/jpeg
+    - image/png
+Resources:
+  UploadBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName:
+        Fn::Sub: smart-city-reports-${AWS::AccountId}-${AWS::Region}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+        - ObjectOwnership: BucketOwnerPreferred
+      CorsConfiguration:
+        CorsRules:
+        - AllowedHeaders:
+          - '*'
+          AllowedMethods:
+          - PUT
+          - GET
+          - HEAD
+          AllowedOrigins:
+          - '*'
+          ExposedHeaders:
+          - ETag
+  ReportsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      AttributeDefinitions:
+      - AttributeName: report_id
+        AttributeType: S
+      - AttributeName: status
+        AttributeType: S
+      - AttributeName: timestamp
+        AttributeType: S
+      KeySchema:
+      - AttributeName: report_id
+        KeyType: HASH
+      BillingMode: PAY_PER_REQUEST
+      GlobalSecondaryIndexes:
+      - IndexName: GSI1
+        KeySchema:
+        - AttributeName: status
+          KeyType: HASH
+        - AttributeName: timestamp
+          KeyType: RANGE
+        Projection:
+          ProjectionType: ALL
+  DepartmentsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      AttributeDefinitions:
+      - AttributeName: issue_type
+        AttributeType: S
+      KeySchema:
+      - AttributeName: issue_type
+        KeyType: HASH
+      BillingMode: PAY_PER_REQUEST
+  ConfigTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      AttributeDefinitions:
+      - AttributeName: config_key
+        AttributeType: S
+      KeySchema:
+      - AttributeName: config_key
+        KeyType: HASH
+      BillingMode: PAY_PER_REQUEST
+  GenerateUploadUrlFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: src/handlers/generateUploadUrl.handler
+      Policies:
+      - S3WritePolicy:
+          BucketName:
+            Ref: UploadBucket
+      Events:
+        ApiEvent:
+          Type: Api
+          Properties:
+            Path: /upload-url
+            Method: ANY
+      CodeUri: s3://aws-sam-cli-managed-default-samclisourcebucket-botrd7m0iinm/0d0e31ebc8fa6bf33e9472a5de1b9e8c
+  SubmitReportFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: src/handlers/submitReport.handler
+      Policies:
+      - S3ReadPolicy:
+          BucketName:
+            Ref: UploadBucket
+      - DynamoDBCrudPolicy:
+          TableName:
+            Ref: ReportsTable
+      - DynamoDBReadPolicy:
+          TableName:
+            Ref: DepartmentsTable
+      - SESCrudPolicy:
+          IdentityName: '*'
+      - Statement:
+        - Effect: Allow
+          Action:
+          - bedrock:InvokeModel
+          Resource:
+          - arn:aws:bedrock:*::foundation-model/anthropic.claude-3-haiku-20240307-v1:0
+      Events:
+        ApiEvent:
+          Type: Api
+          Properties:
+            Path: /report-issue
+            Method: ANY
+      CodeUri: s3://aws-sam-cli-managed-default-samclisourcebucket-botrd7m0iinm/0d0e31ebc8fa6bf33e9472a5de1b9e8c
+  GetIssuesFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: src/handlers/getIssues.handler
+      Policies:
+      - DynamoDBReadPolicy:
+          TableName:
+            Ref: ReportsTable
+      Events:
+        ApiEvent:
+          Type: Api
+          Properties:
+            Path: /issues
+            Method: GET
+      CodeUri: s3://aws-sam-cli-managed-default-samclisourcebucket-botrd7m0iinm/0d0e31ebc8fa6bf33e9472a5de1b9e8c
+  GetIssueFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: src/handlers/getIssue.handler
+      Policies:
+      - DynamoDBReadPolicy:
+          TableName:
+            Ref: ReportsTable
+      Events:
+        ApiEvent:
+          Type: Api
+          Properties:
+            Path: /issue/{id}
+            Method: GET
+      CodeUri: s3://aws-sam-cli-managed-default-samclisourcebucket-botrd7m0iinm/0d0e31ebc8fa6bf33e9472a5de1b9e8c
+  UpdateIssueStatusFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: src/handlers/updateIssueStatus.handler
+      Policies:
+      - DynamoDBCrudPolicy:
+          TableName:
+            Ref: ReportsTable
+      Events:
+        ApiEvent:
+          Type: Api
+          Properties:
+            Path: /issue/{id}/status
+            Method: PATCH
+      CodeUri: s3://aws-sam-cli-managed-default-samclisourcebucket-botrd7m0iinm/0d0e31ebc8fa6bf33e9472a5de1b9e8c
+  ManageDepartmentsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: src/handlers/manageDepartments.handler
+      Policies:
+      - DynamoDBCrudPolicy:
+          TableName:
+            Ref: DepartmentsTable
+      Events:
+        ApiEvent:
+          Type: Api
+          Properties:
+            Path: /departments
+            Method: ANY
+      CodeUri: s3://aws-sam-cli-managed-default-samclisourcebucket-botrd7m0iinm/0d0e31ebc8fa6bf33e9472a5de1b9e8c
+  SendBatchEmailsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: src/handlers/sendBatchEmails.handler
+      Timeout: 300
+      MemorySize: 512
+      Policies:
+      - DynamoDBCrudPolicy:
+          TableName:
+            Ref: ReportsTable
+      - SESCrudPolicy:
+          IdentityName: '*'
+      CodeUri: s3://aws-sam-cli-managed-default-samclisourcebucket-botrd7m0iinm/0d0e31ebc8fa6bf33e9472a5de1b9e8c
+  ManageSchedulerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: src/handlers/manageScheduler.handler
+      Environment:
+        Variables:
+          BATCH_EMAIL_LAMBDA_ARN:
+            Fn::GetAtt:
+            - SendBatchEmailsFunction
+            - Arn
+          SCHEDULER_ROLE_ARN:
+            Fn::GetAtt:
+            - SchedulerExecutionRole
+            - Arn
+      Policies:
+      - DynamoDBCrudPolicy:
+          TableName:
+            Ref: ConfigTable
+      - Statement:
+        - Effect: Allow
+          Action:
+          - scheduler:GetSchedule
+          - scheduler:UpdateSchedule
+          Resource:
+            Fn::Sub: arn:aws:scheduler:${AWS::Region}:${AWS::AccountId}:schedule/default/smart-city-batch-email-schedule
+      Events:
+        ApiEvent:
+          Type: Api
+          Properties:
+            Path: /scheduler-config
+            Method: ANY
+      CodeUri: s3://aws-sam-cli-managed-default-samclisourcebucket-botrd7m0iinm/0d0e31ebc8fa6bf33e9472a5de1b9e8c
+  SchedulerExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+        - Effect: Allow
+          Principal:
+            Service: scheduler.amazonaws.com
+          Action: sts:AssumeRole
+      Policies:
+      - PolicyName: InvokeBatchEmailLambda
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+          - Effect: Allow
+            Action: lambda:InvokeFunction
+            Resource:
+              Fn::GetAtt:
+              - SendBatchEmailsFunction
+              - Arn
+  BatchEmailSchedule:
+    Type: AWS::Scheduler::Schedule
+    Properties:
+      Name: smart-city-batch-email-schedule
+      Description: 'Scheduled batch email job for Smart City reports (default: weekly
+        Monday 9 AM UTC)'
+      ScheduleExpression: cron(0 9 ? * MON *)
+      ScheduleExpressionTimezone: UTC
+      FlexibleTimeWindow:
+        Mode: 'OFF'
+      Target:
+        Arn:
+          Fn::GetAtt:
+          - SendBatchEmailsFunction
+          - Arn
+        RoleArn:
+          Fn::GetAtt:
+          - SchedulerExecutionRole
+          - Arn
+        RetryPolicy:
+          MaximumRetryAttempts: 2
+          MaximumEventAge: 3600
+      State: ENABLED
+Outputs:
+  ApiEndpoint:
+    Description: API Gateway endpoint URL
+    Value:
+      Fn::Sub: https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/
+  UploadBucketName:
+    Description: S3 bucket name for image uploads
+    Value:
+      Ref: UploadBucket
+  ReportsTableName:
+    Description: DynamoDB table name for reports
+    Value:
+      Ref: ReportsTable
+  DepartmentsTableName:
+    Description: DynamoDB table name for department mappings
+    Value:
+      Ref: DepartmentsTable
+  ConfigTableName:
+    Description: DynamoDB table name for system configuration
+    Value:
+      Ref: ConfigTable
+  BatchEmailScheduleName:
+    Description: EventBridge Scheduler name for batch emails
+    Value:
+      Ref: BatchEmailSchedule
+  BatchEmailLambdaArn:
+    Description: ARN of the batch email Lambda function
+    Value:
+      Fn::GetAtt:
+      - SendBatchEmailsFunction
+      - Arn

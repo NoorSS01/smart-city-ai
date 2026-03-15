@@ -1,0 +1,542 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Transform: AWS::Serverless-2016-10-31
+Description: Smart City AI Issue Reporter Infrastructure
+Globals:
+  Function:
+    Timeout: 30
+    MemorySize: 256
+    Runtime: nodejs20.x
+    CodeUri: .
+    Architectures:
+    - x86_64
+    Environment:
+      Variables:
+        REPORTS_TABLE_NAME:
+          Ref: ReportsTable
+        DEPARTMENTS_TABLE_NAME:
+          Ref: DepartmentsTable
+        CONFIG_TABLE_NAME:
+          Ref: ConfigTable
+        UPLOAD_BUCKET_NAME:
+          Ref: UploadBucket
+        BEDROCK_MODEL_ID: us.amazon.nova-2-lite-v1:0
+        BATCH_EMAIL_SCHEDULE_NAME:
+          Fn::Sub: smart-city-batch-email-${AWS::StackName}
+  Api:
+    BinaryMediaTypes:
+    - image/jpeg
+    - image/png
+Resources:
+  UploadBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName:
+        Fn::Sub: smart-city-reports-${AWS::AccountId}-${AWS::Region}
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        BlockPublicPolicy: true
+        IgnorePublicAcls: true
+        RestrictPublicBuckets: true
+      OwnershipControls:
+        Rules:
+        - ObjectOwnership: BucketOwnerPreferred
+      CorsConfiguration:
+        CorsRules:
+        - AllowedHeaders:
+          - '*'
+          AllowedMethods:
+          - PUT
+          - GET
+          - HEAD
+          AllowedOrigins:
+          - '*'
+          ExposedHeaders:
+          - ETag
+  ReportsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      AttributeDefinitions:
+      - AttributeName: report_id
+        AttributeType: S
+      - AttributeName: status
+        AttributeType: S
+      - AttributeName: timestamp
+        AttributeType: S
+      KeySchema:
+      - AttributeName: report_id
+        KeyType: HASH
+      BillingMode: PAY_PER_REQUEST
+      GlobalSecondaryIndexes:
+      - IndexName: GSI1
+        KeySchema:
+        - AttributeName: status
+          KeyType: HASH
+        - AttributeName: timestamp
+          KeyType: RANGE
+        Projection:
+          ProjectionType: ALL
+  DepartmentsTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      AttributeDefinitions:
+      - AttributeName: issue_type
+        AttributeType: S
+      KeySchema:
+      - AttributeName: issue_type
+        KeyType: HASH
+      BillingMode: PAY_PER_REQUEST
+  ConfigTable:
+    Type: AWS::DynamoDB::Table
+    Properties:
+      AttributeDefinitions:
+      - AttributeName: config_key
+        AttributeType: S
+      KeySchema:
+      - AttributeName: config_key
+        KeyType: HASH
+      BillingMode: PAY_PER_REQUEST
+  LambdaRoleGenerateUploadUrl:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName:
+        Fn::Sub: smart-city-role-upload-${AWS::StackName}
+      Path: /
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+        - Effect: Allow
+          Principal:
+            Service: lambda.amazonaws.com
+          Action: sts:AssumeRole
+      ManagedPolicyArns:
+      - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+      - PolicyName: S3Write
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+          - Effect: Allow
+            Action: s3:PutObject
+            Resource:
+              Fn::Sub: arn:aws:s3:::${UploadBucket}/*
+  LambdaRoleSubmitReport:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName:
+        Fn::Sub: smart-city-role-submit-${AWS::StackName}
+      Path: /
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+        - Effect: Allow
+          Principal:
+            Service: lambda.amazonaws.com
+          Action: sts:AssumeRole
+      ManagedPolicyArns:
+      - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+      - PolicyName: S3Read
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+          - Effect: Allow
+            Action: s3:GetObject
+            Resource:
+              Fn::Sub: arn:aws:s3:::${UploadBucket}/*
+      - PolicyName: DynamoDBCrud
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+          - Effect: Allow
+            Action:
+            - dynamodb:PutItem
+            - dynamodb:GetItem
+            - dynamodb:UpdateItem
+            - dynamodb:Query
+            - dynamodb:Scan
+            Resource:
+            - Fn::GetAtt:
+              - ReportsTable
+              - Arn
+            - Fn::GetAtt:
+              - DepartmentsTable
+              - Arn
+      - PolicyName: BedrockInvoke
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+          - Effect: Allow
+            Action: bedrock:InvokeModel
+            Resource:
+            - arn:aws:bedrock:us-east-1::foundation-model/anthropic.claude-3-haiku-20240307-v1:0
+            - arn:aws:bedrock:*::foundation-model/amazon.nova-2-lite-v1:0
+            - arn:aws:bedrock:*:*:inference-profile/us.amazon.nova-2-lite-v1:0
+  LambdaRoleGetIssues:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName:
+        Fn::Sub: smart-city-role-get-issues-${AWS::StackName}
+      Path: /
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+        - Effect: Allow
+          Principal:
+            Service: lambda.amazonaws.com
+          Action: sts:AssumeRole
+      ManagedPolicyArns:
+      - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+      - PolicyName: DynamoDBRead
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+          - Effect: Allow
+            Action:
+            - dynamodb:GetItem
+            - dynamodb:Query
+            - dynamodb:Scan
+            Resource:
+              Fn::GetAtt:
+              - ReportsTable
+              - Arn
+  LambdaRoleManageDepartments:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName:
+        Fn::Sub: smart-city-role-depts-${AWS::StackName}
+      Path: /
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+        - Effect: Allow
+          Principal:
+            Service: lambda.amazonaws.com
+          Action: sts:AssumeRole
+      ManagedPolicyArns:
+      - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+      - PolicyName: DynamoDBCrud
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+          - Effect: Allow
+            Action:
+            - dynamodb:PutItem
+            - dynamodb:GetItem
+            - dynamodb:UpdateItem
+            - dynamodb:DeleteItem
+            - dynamodb:Scan
+            Resource:
+              Fn::GetAtt:
+              - DepartmentsTable
+              - Arn
+  LambdaRoleBatchEmails:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName:
+        Fn::Sub: smart-city-role-batch-${AWS::StackName}
+      Path: /
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+        - Effect: Allow
+          Principal:
+            Service: lambda.amazonaws.com
+          Action: sts:AssumeRole
+      ManagedPolicyArns:
+      - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+      - PolicyName: DynamoDBCrud
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+          - Effect: Allow
+            Action:
+            - dynamodb:PutItem
+            - dynamodb:GetItem
+            - dynamodb:UpdateItem
+            - dynamodb:Query
+            - dynamodb:Scan
+            Resource:
+              Fn::GetAtt:
+              - ReportsTable
+              - Arn
+      - PolicyName: SESPower
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+          - Effect: Allow
+            Action:
+            - ses:SendEmail
+            - ses:SendRawEmail
+            Resource: '*'
+  LambdaRoleScheduler:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName:
+        Fn::Sub: smart-city-role-scheduler-${AWS::StackName}
+      Path: /
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+        - Effect: Allow
+          Principal:
+            Service: lambda.amazonaws.com
+          Action: sts:AssumeRole
+      ManagedPolicyArns:
+      - arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole
+      Policies:
+      - PolicyName: DynamoDBCrud
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+          - Effect: Allow
+            Action:
+            - dynamodb:PutItem
+            - dynamodb:GetItem
+            - dynamodb:UpdateItem
+            - dynamodb:Scan
+            Resource:
+              Fn::GetAtt:
+              - ConfigTable
+              - Arn
+      - PolicyName: SchedulerMgmt
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+          - Effect: Allow
+            Action:
+            - scheduler:GetSchedule
+            - scheduler:UpdateSchedule
+            Resource:
+              Fn::Sub: arn:aws:scheduler:${AWS::Region}:${AWS::AccountId}:schedule/default/smart-city-batch-email-${AWS::StackName}
+      - PolicyName: IAMPassRole
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+          - Effect: Allow
+            Action: iam:PassRole
+            Resource:
+              Fn::GetAtt:
+              - SchedulerExecutionRole
+              - Arn
+  GenerateUploadUrlFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: src/handlers/generateUploadUrl.handler
+      Role:
+        Fn::GetAtt:
+        - LambdaRoleGenerateUploadUrl
+        - Arn
+      Events:
+        ApiEvent:
+          Type: Api
+          Properties:
+            Path: /upload-url
+            Method: ANY
+      CodeUri: GenerateUploadUrlFunction
+    Metadata:
+      SamResourceId: GenerateUploadUrlFunction
+  SubmitReportFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: src/handlers/submitReport.handler
+      Role:
+        Fn::GetAtt:
+        - LambdaRoleSubmitReport
+        - Arn
+      Events:
+        ApiEvent:
+          Type: Api
+          Properties:
+            Path: /report-issue
+            Method: ANY
+      CodeUri: SubmitReportFunction
+    Metadata:
+      SamResourceId: SubmitReportFunction
+  GetIssuesFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: src/handlers/getIssues.handler
+      Role:
+        Fn::GetAtt:
+        - LambdaRoleGetIssues
+        - Arn
+      Events:
+        ApiEvent:
+          Type: Api
+          Properties:
+            Path: /issues
+            Method: GET
+      CodeUri: GetIssuesFunction
+    Metadata:
+      SamResourceId: GetIssuesFunction
+  GetIssueFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: src/handlers/getIssue.handler
+      Role:
+        Fn::GetAtt:
+        - LambdaRoleGetIssues
+        - Arn
+      Events:
+        ApiEvent:
+          Type: Api
+          Properties:
+            Path: /issue/{id}
+            Method: GET
+      CodeUri: GetIssueFunction
+    Metadata:
+      SamResourceId: GetIssueFunction
+  UpdateIssueStatusFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: src/handlers/updateIssueStatus.handler
+      Role:
+        Fn::GetAtt:
+        - LambdaRoleGetIssues
+        - Arn
+      Events:
+        ApiEvent:
+          Type: Api
+          Properties:
+            Path: /issue/{id}/status
+            Method: PATCH
+      CodeUri: UpdateIssueStatusFunction
+    Metadata:
+      SamResourceId: UpdateIssueStatusFunction
+  ManageDepartmentsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: src/handlers/manageDepartments.handler
+      Role:
+        Fn::GetAtt:
+        - LambdaRoleManageDepartments
+        - Arn
+      Events:
+        ApiEvent:
+          Type: Api
+          Properties:
+            Path: /departments
+            Method: ANY
+      CodeUri: ManageDepartmentsFunction
+    Metadata:
+      SamResourceId: ManageDepartmentsFunction
+  SendBatchEmailsFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: src/handlers/sendBatchEmails.handler
+      Timeout: 300
+      MemorySize: 512
+      Role:
+        Fn::GetAtt:
+        - LambdaRoleBatchEmails
+        - Arn
+      CodeUri: SendBatchEmailsFunction
+    Metadata:
+      SamResourceId: SendBatchEmailsFunction
+  ManageSchedulerFunction:
+    Type: AWS::Serverless::Function
+    Properties:
+      Handler: src/handlers/manageScheduler.handler
+      Role:
+        Fn::GetAtt:
+        - LambdaRoleScheduler
+        - Arn
+      Environment:
+        Variables:
+          BATCH_EMAIL_LAMBDA_ARN:
+            Fn::GetAtt:
+            - SendBatchEmailsFunction
+            - Arn
+          SCHEDULER_ROLE_ARN:
+            Fn::GetAtt:
+            - SchedulerExecutionRole
+            - Arn
+      Events:
+        ApiEvent:
+          Type: Api
+          Properties:
+            Path: /scheduler-config
+            Method: ANY
+      CodeUri: ManageSchedulerFunction
+    Metadata:
+      SamResourceId: ManageSchedulerFunction
+  SchedulerExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+        - Effect: Allow
+          Principal:
+            Service: scheduler.amazonaws.com
+          Action: sts:AssumeRole
+      Path: /
+      Policies:
+      - PolicyName: InvokeBatchEmailLambda
+        PolicyDocument:
+          Version: '2012-10-17'
+          Statement:
+          - Effect: Allow
+            Action: lambda:InvokeFunction
+            Resource:
+              Fn::GetAtt:
+              - SendBatchEmailsFunction
+              - Arn
+  BatchEmailSchedule:
+    Type: AWS::Scheduler::Schedule
+    Properties:
+      Name:
+        Fn::Sub: smart-city-batch-email-${AWS::StackName}
+      Description: 'Scheduled batch email job for Smart City reports (default: weekly
+        Monday 9 AM UTC)'
+      ScheduleExpression: cron(0 9 ? * MON *)
+      ScheduleExpressionTimezone: UTC
+      FlexibleTimeWindow:
+        Mode: 'OFF'
+      Target:
+        Arn:
+          Fn::GetAtt:
+          - SendBatchEmailsFunction
+          - Arn
+        RoleArn:
+          Fn::GetAtt:
+          - SchedulerExecutionRole
+          - Arn
+        RetryPolicy:
+          MaximumRetryAttempts: 2
+          MaximumEventAge: 3600
+      State: ENABLED
+Outputs:
+  ApiEndpoint:
+    Description: API Gateway endpoint URL
+    Value:
+      Fn::Sub: https://${ServerlessRestApi}.execute-api.${AWS::Region}.amazonaws.com/Prod/
+  UploadBucketName:
+    Description: S3 bucket name for image uploads
+    Value:
+      Ref: UploadBucket
+  ReportsTableName:
+    Description: DynamoDB table name for reports
+    Value:
+      Ref: ReportsTable
+  DepartmentsTableName:
+    Description: DynamoDB table name for department mappings
+    Value:
+      Ref: DepartmentsTable
+  ConfigTableName:
+    Description: DynamoDB table name for system configuration
+    Value:
+      Ref: ConfigTable
+  BatchEmailScheduleName:
+    Description: EventBridge Scheduler name for batch emails
+    Value:
+      Ref: BatchEmailSchedule
+  BatchEmailLambdaArn:
+    Description: ARN of the batch email Lambda function
+    Value:
+      Fn::GetAtt:
+      - SendBatchEmailsFunction
+      - Arn
